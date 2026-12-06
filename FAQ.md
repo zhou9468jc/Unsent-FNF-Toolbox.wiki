@@ -2,96 +2,126 @@
 
 ## 快捷键按了没反应
 
-先确认模组设置里的 **`Enable Debug ToolBox`** 已打开——这是所有调试快捷键的总开关，默认是关的。
+按顺序检查：
 
-如果已经打开还是没反应，检查：
+1. 模组设置里的 **`Enable Debug ToolBox`** 是否为开启。它默认关闭，关闭时 `scriptEnabled` 不会置真，快捷键分支全部跳过。
+2. 是否开着 **Showcase Mode**。Showcase 下脚本在 `onCreate` 就返回，除 `showcase` 成就外所有快捷键都失效。
+3. 是否在非 NFE 环境。代码检测不到 `cpuControlled_opponent` 时会把 `developerMode` 强制设为 false。
+4. 是否刚改完设置但没重新进歌。设置是在脚本初始化时读取的。
+5. 是否开了 **Disable Botplay**：`1` 会被禁用，且每帧强制 `cpuControlled = false`。
+6. 键位是否被 `data/keys.json` 改过，或与其它模组冲突。
 
-- 是不是在游戏进行中（PlayState）按的？调试快捷键只在这一状态生效。
-- 按键是否被 `data/keys.json` 改过或设成了 `Disabled`。
-- 是否开了 `Advanced Debug Mode` —— 该模式下输出无法关闭，但快捷键本身仍可用。
+## 设置菜单怎么打开
 
-## 按重置键直接把歌重开了 / 重置没反应
+- 任意界面按 **`Shift + F6`**；
+- 或者在模组列表里点本模组的“设置”。
 
-工具箱的重置依赖引擎的 **`No Reset`** 选项。没开 `No Reset` 且重置键是默认 `R` 时，工具箱会禁用重置并在开歌时打印两条警告。解决办法二选一：
+设置菜单是全局 HScript，不受 `Enable Debug ToolBox` 影响。
 
-1. 在引擎设置里打开 `No Reset`；
-2. 在 `data/keys.json` 里把 `Toggle.Reset` 改成别的键（非 `R` 即视为安全）。
+## 每次启动都弹“检查中/有更新”
 
-## 启动时弹出 "引擎版本错误！请使用NF引擎！"
+`startUp.hx` 的条件是：
 
-说明当前运行环境不是 NovaFlare Engine（弹窗里会顺带猜出你的 Psych Engine 版本）。本模组只为 NF 1.2.x 编写，请不要在原版 Psych 上强行使用。
+- 没看过欢迎页 → 一定显示欢迎页；
+- 看过欢迎页，但版本检查没完成 → 显示“检查中”；
+- 检查完成且远端版本更新 → 显示更新页。
 
-## 弹出 "你的NF版本太低了(低于1.2.0)"
+常见的“每次都提示更新”原因是**本地 `pack.json` 读不到**：代码写死了 `mods/Unsent's toolbox NF Ver/pack.json`。把文件夹名改回去即可。更新页选“不再询问”会写入 `noCheckVer`，以后不再显示更新页，但首次欢迎页仍按首次逻辑出现。
 
-引擎太旧。脚本会尽量继续运行，但部分功能会失效，建议升级到 1.2.1 / 1.2.1-Hotfix。
+另外，远端版本读的是 `https://zhou9468jc.github.io/Unsent-FNF-Toolbox/pack.json`；如果这个 Pages 没更新，检查结果也会不准。
 
-## 弹出 "脚本目录信息读取错误！"
+## 语言改了不保存 / 界面还是英文
 
-通常是解压不完整或目录层级被改动，导致 `scripts/toolbox` 等子目录找不到。重新解压一份，保持 `mods/Unsent's Toolbox NF Ver/scripts/...` 的原结构。
+欢迎页写语言时用的是固定设置键：
 
-## 弹出 "检测到您使用源码运行UTB"
+```text
+modSettings["Unsent's toolbox NF Ver"].language
+```
 
-模组目录里存在 `.git`。请使用 Releases 里的发布包，不要直接把开发目录放进 `mods`。
+如果模组文件夹名被改过、或存档里没有这个键，`setLanguage` 只会打印 `Mod settings not found!`，不会保存。保持文件夹名原样，或重新在模组设置里改一次语言。
 
-## 每次启动都弹欢迎页 / 总是提示有新版本
+## 分数栏没有变成工具箱样式
 
-欢迎页只在首次进入主菜单时出现，出现三种情况会再次触发：没选过语言（存档没有 `utbWelcomeSeen`）、更新检查还没完成、检测到新版本。
+工具箱只接管 **NFE 1.2.x 的 `NPS:...|准确率:...` 分数栏**。检查：
 
-- 如果确实有新版本，更新后就不会再提示。
-- 不想再检查：打开 `Disable Toolbox Version Check`，或在欢迎页点"不再询问"。
+- 是否在 NovaFlare Engine 上；
+- `scoreTxt.text` 是否以 `NPS:` 开头并含有 `|`、`准确率:`/`Accuracy:`；
+- 是否被其它 HUD 模组覆盖；
+- 是否开着 Showcase（会隐藏 `scoreTxt`）；
+- 是否开着 V-Slice HUD（会隐藏原 `scoreTxt`，改用 `unsentOriginalScore`）。
 
-## `Shift + F6` 打不开设置
+## 血量显示 50% 是不是只有一半？
 
-以下情况会被忽略：
+不是。工具箱的百分比是 `health × 50`：
 
-- 当前已经有子菜单（暂停菜单、设置界面等）打开 —— 先关掉再按。
-- 正处在加载遮罩或错误提示中 —— 按 `Enter` / `Esc` 关闭错误提示后重试。
+- `health = 1.0` → 显示 `50%`（这是引擎的默认满血基准）；
+- `health = 2.0` → 显示 `100%`；
+- `health = 0` → `0%`。
 
-如果提示 `UTB SETTINGS ERROR`，按提示里的信息检查 `data/settings.json` 是否被改坏、`pack.json` 是否缺失。
+`Alt + 3/4` 每次改 0.1，也就是显示上的 5%；大步是 0.4，即 20%。
 
-## 满屏 `Language_ReadError` 或文字变成英文
+## 结算界面的评级没变
 
-`data/language.json` 被删除或 JSON 格式损坏。恢复原文件即可；工具箱在读取失败时会回退到英文并输出错误，不会崩游戏。
+`Better Rank` 只改**游戏中底部分数栏的文本**（以及 `Follow Rank` 的文字颜色），不会改引擎结算界面的评级、也不会改引擎的 `ratingName`。
 
-## 开了 `Disable Botplay` 之后 Botplay 打不开
+V-Slice HUD 下的评级图是工具箱自己画的，只影响游玩过程，不影响结算。
 
-这是设计如此：该选项会强制关闭 `cpuControlled`，并把 Botplay 文字改成 `NO Botplay Mode`。关掉这个选项再试。
+## 为什么没有 FC/AP 后缀
 
-## 打开了 Botplay 但看不到 Botplay 文字
+- `Better Rank` 必须开启；
+- 分数栏必须是 NFE 格式；
+- `songMisses` 必须为 0；有 Miss 就没有后缀；
+- AP 需要 `ratingPercent >= 100`，否则只给 FC；
+- Showcase 下 `note.rating` 被改成 `good`，也可能影响相关显示。
 
-- `Change Botplay Text` 被关掉了；
-- 或正在使用 `V-Slice HUD`（V-Slice 布局下不显示 Botplay 文字）。
+## 重置键按了却重开了歌曲
 
-## 展示模式里还能看到别的模组的 UI / 水印
+工具箱的重置逻辑本身不依赖 `No Reset`，但默认 `R` 同时是引擎的重开键。未开 `No Reset` 时，按 `R` 会先触发引擎重开。
 
-`Pureful Showcase` 会清理其他脚本创建的 HUD Lua Sprite；FPS、水印、键盘显示、判定统计由展示模式临时关闭并在退出时恢复。如果仍有残留，多半是那个模组用 Haxe 直接添加的对象，需要在它自己的设置里关。
+解决：开启引擎的 `No Reset`，或在 `data/keys.json` 里把 `Toggle.Reset` 改成别的键。工具箱在开歌时发现条件不满足会打印两条警告，但不会阻止你按键。
 
-另外，Showcase 会强制 Botplay，所以按 `1` 只会提示"请先关闭 Botplay"，这是正常现象。
+## 软暂停没反应 / 卡住
 
-## 血条不平滑 / 长条被判定线挡住
+- 需要先开启 `Soft Pause`；
+- 进入是 **`Space + 6`**，退出是 **`Space`**；
+- 进入后最多等 3 秒让音乐/timing 就绪，超时会打印 `Soft Pause initialization timed out after 3 seconds!` 并取消；
+- 等待期间仍可用 `Ctrl + 3/4` 调播放速度。
 
-- 确认 `Health Bar Smoothing` 已开启，并尝试切换 `Smooth Mode`（IL / VSlice / UTB Old 手感不同）。
-- 长条遮挡关系由 `stageScripts/globals/sustain.hx` 调整，需要 NF 1.2.x；在旧引擎上可能无效。
+## 开了宽屏后画面错位
 
-## 长按 Cover 位置偏了
+`Widescreen mode` 会按屏幕高度重算游戏宽度并调整相机，切换后 1.5 秒自动软重启。**不要在打歌途中切换**：软重启会直接 `FlxG.resetGame()`，当前进度不会保留。建议在主菜单设置好再进歌。
 
-用 `Hold Cover Offset X/Y`（-500–500）微调。注意普通舞台与像素舞台使用不同资源，像素舞台的坐标基准不一样，可能需要分别调。
+## 暂停音乐不随机 / 没有声音
 
-## 中文显示成方块
+- 确认 `Enable ToolBox Pause Music` 开启；
+- 曲目列表写死 `music/pause/1–17.ogg`，缺文件就不会播；
+- 随机时会避开上一首和编号相邻的曲目，所以连续两次听起来可能“不够随机”；
+- 暂停时音量固定 0.5。
 
-分数栏会自动切到 `unsentScoreText-CN.ttf`，但如果整个界面都缺字，通常是字体替换出了问题：检查 `fonts/` 里是否放了一个不完整的 `Lang-ZH.ttf`（它会全局替换字体），删掉或改名即可恢复。
+## `noNote` 成就拿不到
 
-## 和别的模组一起用时，血量掉得莫名其妙
+条件很严：必须开启 Blind Play，并且整张谱面没有任何 `mustPress` 的玩家音符。普通谱面即使全空一段时间，只要存在玩家音符就不会解锁。
 
-如果你装了自带"推条"逻辑的模组，可能和 `Opponent Health Drain` 叠加扣血。可以：
+## `showcase` 成就怎么拿
 
-- 关掉 `Opponent Health Drain`；
-- 或打开 `Force Opponent Push`，让工具箱强制接管推条，不再检测其他脚本。
+同时开启 Showcase 和 `Enable Debug ToolBox`，在 Showcase 下按 **`1`**（不是 `Shift + 1`）。这一条判断在 `scriptEnabled` 检查之前，所以即使其它快捷键失效，它仍会执行。
 
-## 设置保存在哪？重装会丢吗
+## `press100` 是 100 次还是 500 次？
 
-存在**游戏存档**的模组设置里，不在 `data/settings.json`。覆盖升级不会丢；删除模组后设置会留在存档中，重新装回可继续沿用。
+当前代码与 `data/achievements.json` 都是 **500 次**。v3.0 早期发布包是 100 次，仓库后来改成了 500；以你实际安装的版本为准，详见[更新记录](Changelog)。
 
-## 能不能拿到原版 Psych Engine 上用
+## `data/readme.txt` 让我找 `settings.json.old1-2-1`，但文件不存在
 
-不建议。引擎版本检测会拦截，且大量功能依赖 NF 的 API（`readJson`、`cpuControlled_opponent` 等），即使强开 `Disable Engine Version Check` 也会大面积报错。
+那是旧版说明。当前发布包没有 `settings.json.old1-2-1`；仓库里的 `data/.NoBuild_setting.json.1-2-2`、`data/.NoBuild_settings.json.old1-2-EN` 是开发文件，打包时被 `.NoBuild_*` 规则排除。想重置设置，直接删 `data/settings.json` 或重置模组设置。
+
+## 能和其它 HUD/判定模组一起用吗
+
+不保证。工具箱会改写 `scoreTxt`、血条颜色、箭头颜色、音符贴图、评级/连击显示；与同类模组冲突时通常表现为“后加载的覆盖先加载的”。`Pureful Showcase` 还会主动清掉 `camHUD` 上的 `modchartSprites`，用之前要确认不会误删其它模组的东西。
+
+## 为什么版本号还是 3.0，但功能和 Wiki 写的不完全一样
+
+`pack.json` 的 `UTB_version` 仍是 `3.0`，主菜单水印也是 `Unsent's Toolbox v 3.0`；仓库在 v3.0 之后还有未发版改动（例如成就 500 次、`scroll100`、评级图目录调整）。本 Wiki 以仓库当前代码为准，差异集中列在[更新记录](Changelog)。
+
+---
+
+*本页依据：`scripts/toolbox/main.lua`、`stageScripts/globals/startUp.hx`、`stageScripts/states/UI.hx`、`scripts/playstate/HUD.lua`、`scripts/others/others.lua`、`extraScript/vsliceGhostTapping.lua`、`data/readme.txt`。*

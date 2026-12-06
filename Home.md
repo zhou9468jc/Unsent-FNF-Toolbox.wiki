@@ -1,45 +1,54 @@
 # Unsent's Toolbox NF Ver · Wiki
 
-**NovaFlare Engine 1.2.x 调试与扩展工具箱**
+给 **NovaFlare Engine 1.2.x** 用的调试、HUD 与判定增强工具箱。装上即可改界面、改判定、录展示视频，不需要动引擎本体。
 
-当前文档对应版本：**v3.0**（发布包 `Unsent's Toolbox NF Ver v3.0.zip`）
-作者：**难寄期许 / Unsent**（[@zhou9468jc](https://github.com/zhou9468jc)）｜许可证：**MIT**
+- 作者：**难寄期许 / Unsent**（[@zhou9468jc](https://github.com/zhou9468jc)）
+- 仓库：[zhou9468jc/Unsent-FNF-Toolbox](https://github.com/zhou9468jc/Unsent-FNF-Toolbox)
+- 发布包版本：**v3.0**；许可证：**MIT**
 
-> 本 Wiki 的全部内容依据 **v3.0 发布包内的实际文件**整理（`data/settings.json`、`data/keys.json`、`pack.json`、脚本与素材），不涉及源码仓库中的开发用文件，也不记录尚未随发布版放出的内容。
+> **文档基准**：本 Wiki 按仓库**当前代码**逐文件核对（`scripts/`、`extraScript/`、`stageScripts/`、`data/*.json`），不是照抄设置菜单里的说明文字。v3.0 发布包之后才进入仓库的改动，以及代码与文案不一致的地方，都写在[更新记录](Changelog)里。
 
 ---
 
 ## 这是什么
 
-Unsent's Toolbox 是给 **NovaFlare Engine（NF）1.2.x** 用的一个"全能外挂式工具箱"模组。它把调试快捷键、HUD 定制、判定增强、录屏用展示模式和一堆额外玩法塞进了一个模组里，装上就能用，不需要改引擎。
+它不增加周目、不增加角色包，而是一个**全局工具箱**：
 
-它不是游戏本体模组，也不添加新的周目或角色包——它的作用是**改变你玩任意歌曲时的界面、判定与调试体验**。
+- 进歌后改 **Botplay / 练习模式 / 播放速度 / 滚动速度 / 血量**，一键重置；
+- 重写底部 **分数栏**（中文排版、评级、FC/AP、空敲数、颜色、底图）；
+- 提供 **V-Slice 风格 HUD**、血条平滑、长条奖励、对手推条；
+- 提供 **Ghost Tap 三档规则**、盲打、四轨合一、Miss 上限；
+- 提供 **Showcase 展示模式**，方便录屏；
+- 附带嘲讽键、角色残影、Better BF/GF、随机暂停音乐、动态窗口标题、宽屏、软重启、鼠标坐标等小工具；
+- 自带 **Quick Command**（Lua / HScript 热键）与成就、彩蛋。
 
 ## 30 秒上手
 
-1. 到 [Releases](https://github.com/zhou9468jc/Unsent-FNF-Toolbox/releases) 下载最新发布包（当前为 v3.0 的 zip）。
-2. 解压后把 `Unsent's Toolbox NF Ver` 整个文件夹放进游戏目录的 `mods` 文件夹。
-3. 启动游戏，在模组列表里启用本模组。
-4. 打开模组设置，把 **`Enable Debug ToolBox`** 打开（否则所有调试快捷键都不会生效）。
-5. 进歌后按 `1` 开关 Botplay；在任意界面按 `Shift + F6` 可以随时叫出工具箱设置菜单。
+1. 到 [Releases](https://github.com/zhou9468jc/Unsent-FNF-Toolbox/releases) 下载最新发布包。
+2. 解压后把 `Unsent's toolbox NF Ver` 文件夹整个放进游戏的 `mods` 目录。
+3. 启动游戏，在模组列表启用本模组（`pack.json` 里 `restart: true`，启用后通常要重启一次）。
+4. 进游戏后按 **`Shift + F6`** 打开工具箱设置（也可以在模组设置里进）。
+5. 想用快捷键，必须先把 **`Enable Debug ToolBox`** 打开——它是所有快捷键的总开关，默认是关的。
+
+## 三个最容易踩的坑
+
+- **快捷键全部无效？** 先看 `Enable Debug ToolBox` 是否为 `true`。代码在 `scripts/toolbox/main.lua` 的 `onCreate` 里直接 `if not developerMode then return end`，开关关着时 `scriptEnabled` 不会置真，快捷键分支全部跳过。
+- **Showcase 模式下按什么都没反应？** 这是设计如此。`showCaseMode` 为真时 `onCreate` 提前 `return`，`scriptEnabled` 不会置真，快捷键与计数全部跳过（只有 `onUpdate` 最前面的 `showcase` 成就判断仍会执行）。
+- **不要改模组文件夹名。** 版本检查写死了 `mods/Unsent's toolbox NF Ver/pack.json`，欢迎页写语言时也写死了设置键 `"Unsent's toolbox NF Ver"`。改名后可能出现“读不到本地版本、反复提示更新”或“语言改了不保存”。
 
 ## 功能地图
 
-| 分类 | 你能得到什么 | 详见 |
+| 分类 | 内容 | 详见 |
 | --- | --- | --- |
-| 调试快捷键 | Botplay / 假 Botplay / 练习模式、播放速度与滚动速度、血量、一键重置、软暂停 | [快捷键与自定义键位](Keybinds) |
-| HUD 与视觉 | 分数文字颜色（含彩虹/RGB）、中文与像素字体自动适配、底部 HUD 背景、FC/AP 判定线染色、V-Slice 风格 HUD 与血条平滑 | [功能总览](Features) |
-| 判定增强 | Ghost Tap 三档规则与计数、空敲上限惩罚、Miss 上限、盲打、四轨合一 | [功能总览](Features) |
-| 录制与展示 | Showcase 模式：隐藏 HUD/UI/评级/连击与按键特效，透明度和纯净模式可调 | [功能总览](Features) |
-| 玩法与外观 | 嘲讽互动、角色残影、Better BF/GF、随机暂停音乐、动态窗口标题、宽屏模式 | [功能总览](Features) |
-| 系统工具 | Quick Command 快捷命令、自定义键位、多语言、成就、JustSay 文本替换、软重启 | [快捷命令](Quick-Commands) · [成就与彩蛋](Achievements-and-Easter-Eggs) |
-| 素材与开发 | 附带字体/图标/打击音/暂停音乐，额外脚本加载器与可选组件 | [附带素材与可选脚本](Extras) |
-
-## 三条最容易踩的坑
-
-- **必须用 NovaFlare Engine 1.2.x。** 在原版 Psych Engine 上运行会直接弹窗提示引擎不对，功能也不保证。
-- **重置功能要先开 `No Reset`。** 引擎没开 `No Reset`、且重置键仍是默认的 `R` 时，工具箱的重置会被禁用（按下去可能是直接重开）。
-- **不要删 `data/language.json`。** 它是语言文件的兜底来源，删了会满屏 `Language_ReadError`。
+| 快捷键 | Botplay、假 Botplay、练习、速度、血量、重置、软暂停 | [快捷键与自定义键位](Keybinds) |
+| 分数栏与 HUD | 中文分数栏、Better Rank、FC/AP、颜色、底部底图、V-Slice HUD | [功能总览](Features) |
+| 判定 | Ghost Tap 三档、空敲计数与惩罚、盲打、One Note、Miss 上限 | [功能总览](Features) |
+| 展示与录制 | Showcase、纯净 Showcase、透明度 | [功能总览](Features) |
+| 角色与外观 | Better BF/GF、角色残影、长按遮罩、水花替换 | [功能总览](Features) |
+| 小工具 | 嘲讽、暂停音乐、窗口标题、宽屏、软重启、鼠标、JustSay | [功能总览](Features) |
+| 快捷命令 | 用 Lua / HScript 写自己的热键 | [快捷命令](Quick-Commands) |
+| 成就与彩蛋 | 5 个成就、愚人节滤镜、隐藏语言、what-fxxk | [成就与彩蛋](Achievements-and-Easter-Eggs) |
+| 素材结构 | 文件地图、可替换素材、废弃文件说明 | [附带素材与可选脚本](Extras) |
 
 ## Wiki 目录
 
@@ -53,3 +62,7 @@ Unsent's Toolbox 是给 **NovaFlare Engine（NF）1.2.x** 用的一个"全能外
 - [常见问题](FAQ)
 - [更新记录](Changelog)
 - [鸣谢与许可](Credits-and-License)
+
+---
+
+*本页依据：`pack.json`、`scripts/toolbox/main.lua`、`stageScripts/globals/startUp.hx`、`stageScripts/states/UI.hx`。*

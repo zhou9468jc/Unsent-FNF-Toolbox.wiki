@@ -1,133 +1,144 @@
 # 附带素材与可选脚本
 
-本页是 v3.0 发布包的内容地图，方便你判断"这个文件夹是干什么的""能不能改""改了会不会出事"。
+本页是**当前仓库代码对应发布包**的内容地图，方便判断“这个文件夹干什么”“能不能改”“改了会不会出事”。打包脚本会排除开发文件，所以仓库里看到的文件不一定都在发布 zip 里。
 
-## 目录结构
+## 发布包里有什么
 
-```
-Unsent's Toolbox NF Ver/
-├─ pack.json                 模组信息（名称、描述、版本 3.0、重启生效、全局运行）
-├─ pack.png                  模组列表里显示的图标
-├─ LICENSE                   MIT 许可证
-├─ characters/               替换用角色文件（Better BF/GF）
-├─ data/                     设置定义、语言、键位、成就、快捷命令、彩蛋谱面
-├─ extraScript/              由设置按需加载的内部组件（不建议手改）
-├─ fonts/                    界面与分数文字字体
-├─ images/                   HUD、判定线、评级、Note Skin / Splash、图标
-├─ JustSay/                  加载界面 Tags 文本池（EN / ZH）
-├─ music/pause/              17 首暂停音乐
-├─ scripts/                  模组加载时自动挂载的 lua / hx
-├─ shaders/                  AprilFoolsChaos 着色器
-├─ songs/what-fxxk/          彩蛋谱面的 Inst
-├─ sounds/                   音效与打击音
-└─ stageScripts/             全局与界面脚本（设置菜单、欢迎页、软重启、宽屏等）
+```text
+Unsent's toolbox NF Ver/
+├── pack.json / pack.png          模组信息与图标
+├── characters/                   5 个角色 JSON
+├── data/                         设置、语言、键位、成就、谱面
+├── extraScript/                  被其它脚本动态加载的 Lua / HX
+├── fonts/                        分数栏、UI、调试字体
+├── images/                       评级图、数字、遮罩、水花、角色图、图标、底图
+├── JustSay/                      Loading 页随机句子
+├── music/pause/                  17 首暂停音乐
+├── scripts/                      PlayState 脚本（toolbox / playstate / vsliceHUD / others）
+├── shaders/                      AprilFoolsChaos.frag
+├── songs/what-fxxk/Inst.ogg      彩蛋谱面音频
+├── sounds/                       miss、hey、yeeh、readygo、full_combo
+└── stageScripts/                 NFE 全局 HScript
 ```
 
-## data/
+发布 zip **不包含**：`.git`、`releases`、`NoBuildFiles`、`神秘远古版本😈`、`有用的小脚本`、`__wiki`；也不包含 `scripts/KeySettingInterpreter.txt`、`build_releases_zip.py`、`README.md`、`update_version.py`、`.gitignore` 和所有 `.NoBuild_*` 文件。
 
-| 文件 | 作用 | 能改吗 |
+## 关键文件
+
+| 路径 | 作用 | 能不能动 |
 | --- | --- | --- |
-| `settings.json` | 设置菜单定义（名称、说明、默认值、选项、范围） | 能，改完重启生效；改错会让设置菜单报错 |
-| `language.json` | 所有输出与 HUD 文案，**不要删** | 能加语言组，但删了会满屏 `Language_ReadError` |
-| `keys.json` | 调试快捷键映射 | 能，见 [快捷键](Keybinds) |
-| `achievements.json` | 成就名称、描述、隐藏标记、进度上限 | 能，但改了只是改文本/进度显示 |
-| `quickCommand.json` / `quickCommand-example.json` | 快捷命令配置 / 示例 | 能，见 [快捷命令](Quick-Commands) |
-| `credits.txt` | 制作名单条目 | 一般不动 |
-| `what-fxxk/` | 彩蛋谱面（三难度 + 解锁脚本） | 可加载，不建议改 |
+| `pack.json` | 模组名、版本 `UTB_version`、颜色、全局运行标记 | 不要改版本号，否则更新检查会乱 |
+| `data/settings.json` | 设置菜单定义（名称、默认值、选项） | 可以改，但删了会重置菜单；不是存档 |
+| `data/language.json` | 所有界面文本与 HUD 格式串 | **不要删**，缺键会回退 English 并刷错误 |
+| `data/keys.json` | 快捷键映射 | 可以改，填 Flixel 键名 |
+| `data/achievements.json` | 5 个成就定义 | 可以改，但 ID 要和脚本对得上 |
+| `data/quickCommand.json` | Quick Command 命令表 | 可自由编辑；不存在时不执行命令 |
+| `data/what-fxxk/` | 彩蛋谱面与 `script.lua` | 用于解锁 `faxian`；删了就拿不到 |
+| `scripts/` | 所有 PlayState 逻辑 | 不建议删；删了对应功能直接消失 |
+| `extraScript/` | 被 `addLuaScript` 动态加载的实现 | 不建议删 |
+| `stageScripts/` | 全局 HScript（欢迎页、设置菜单、标题等） | 不建议删 |
+| `characters/` + `images/characters/` | Better BF/GF 与 what-fxxk 用的角色 | 可替换，但帧名要对得上 |
+| `fonts/` | `origin.ttf`、`unsentScoreText-CN/pixel.ttf`、`vcr.ttf`、`consolab.ttf` | 可替换，保持文件名 |
+| `images/` | 评级、数字、遮罩、水花、底图 | 可替换，见下 |
+| `sounds/` | `missnote1–3`、`hey`、`yeeh`、`sfx_readygo`、`sfx_full_combo` | 可替换 |
+| `music/pause/1–17.ogg` | 随机暂停音乐 | 可替换/增删，但代码只列了 1–17 |
+| `JustSay/JustSay-Lang-EN.txt`、`-ZH.txt` | Loading 页随机句子 | 可编辑；删掉两个文件恢复原版 justsay |
+| `shaders/AprilFoolsChaos.frag` | 愚人节滤镜 | 删了当天的滤镜会失效 |
 
-`data/readme.txt` 里还有两条作者留言：**不要删 `language.json`**；如果你使用旧版引擎或不喜欢新排版，可以按注释换成旧版设置文件（v3.0 发布包内没有附带旧版设置文件，需要的话去旧版本包里找）。
+## 可替换素材
 
-## scripts/（自动加载）
+### 角色图标
 
-模组加载时会把下面四个目录里所有 `.lua` / `.hx` 自动挂载，不需要手动登记：
+- 放在 `images/icons/`，文件名必须以 `icon-` 开头，例如 `icon-unsent-bf.png`；
+- 分辨率至少 **300×150**；
+- 名字要和角色 JSON 的 `healthicon` 对应：`unsent-bf`、`unsent-gf`；像素 BF 用的是引擎自带的 `bf-pixel`。
 
-| 目录 | 内容 |
+### 角色
+
+`characters/` 下有 5 个 JSON：
+
+| JSON | 贴图 | 图标 |
+| --- | --- | --- |
+| `unsent-bf.json` | `characters/Unsent_BF` | `unsent-bf` |
+| `unsent-bf-op.json` | `characters/Unsent_BF` | `unsent-bf` |
+| `unsent-bf-pixel.json` | `characters/Unsent_BF_Pixel` | `bf-pixel` |
+| `unsent-bf-pixel-op.json` | `characters/Unsent_BF_Pixel` | `bf-pixel` |
+| `unsent-gf.json` | `characters/Unsent_GF` | `unsent-gf` |
+
+替换时保持 XML 里的动画名不变（`idle`、`singLEFT`、`singDOWN`、`singUP`、`singRIGHT`、`hey` 等），否则 Better BF/GF 和嘲讽动画会找不到帧。
+
+### 评级图与连击数字
+
+当前代码的目录布局（**没有** `images/Rattings/` 这个子目录了）：
+
+- 非像素：`images/bad.png`、`good.png`、`sick.png`、`shit.png`、`marvelous.png`、`num0.png`–`num9.png`；
+- 像素：`images/pixelUI/bad-pixel.png`、`good-pixel.png`、`sick-pixel.png`、`shit-pixel.png`、`marvelous-pixel.png`、`num0-pixel.png`–`num9-pixel.png`、`combo-pixel.png`。
+
+`RatingsVslice.lua` 实际只映射 `sick / good / bad / shit`；`marvelous` 只预加载，不单独显示（沿用 `sick`）。
+
+### 长按遮罩
+
+- 非像素：`images/holdCoverPurple/Blue/Green/Red.png` + 同名 `.xml`；
+- 像素：`images/pixelUI/pixelNoteHoldCover.png` + `.xml`；
+- 方向配色固定：左紫、下蓝、上绿、右红；
+- 位置偏移用设置里的 `Hold Cover Offset X/Y`。
+
+### 音符水花
+
+- 非像素：`images/noteSplashes/noteSplashes-vslice.png` + `.xml`；
+- 像素：`images/pixelUI/noteSplashes/pixelNoteSplash.png` + `.xml`；
+- 只在 V-Slice HUD 下替换，且分像素/非像素两套脚本。
+
+### 盲打贴图
+
+- 非像素：`images/noteSkins/BlindNote.png` + `.xml`；
+- 像素：`images/pixelUI/noteSkins/BlindNote.png` + `BlindNoteENDS.png`。
+
+### 底部 HUD 底图
+
+- `images/unsentBottomHUDBackground.png`：上滚；
+- `images/unsentBottomHUDBackground_down.png`：下滚；
+- 代码按 800×120 缩放，替换时保持横条比例。
+
+### 字体
+
+| 文件 | 用途 |
 | --- | --- |
-| `scripts/toolbox/` | `main.lua`（调试快捷键主逻辑）、`advanced_debug.lua`（高级调试 HUD）、`quickCommand.lua`（快捷命令） |
-| `scripts/playstate/` | `HUD.lua`（分数文字/背景/颜色/评级）、`ghostTapAndFCAP.lua`（空敲与判定线染色）、`doublePressGhost.lua`（角色残影）、`changeChar.lua`（Better BF/GF 替换） |
-| `scripts/vsliceHUD/` | `v-slice_HUD.lua`（V-Slice 血条与分数区）、`vslice_holdcover.lua`（长按覆盖装载器）、`changeNoteSplash.lua` / `changeNoteSplash-plxel.lua`（随机水花） |
-| `scripts/others/` | `others.lua`（禁用 Botplay、Miss 上限、盲打）、`one_note.lua`（合一轨）、`taunt.lua`、`show_case.lua`、`windowTitle.lua`、`easterEggs.lua` |
+| `origin.ttf` | V-Slice HUD 的 `unsentOriginalScore` 分数文本 |
+| `unsentScoreText-CN.ttf` | 中文分数栏（非像素） |
+| `unsentScoreText-pixel.ttf` | 中文分数栏（像素舞台） |
+| `vcr.ttf` | 设置菜单/欢迎页 |
+| `consolab.ttf` | Advanced Debug 面板 |
 
-## extraScript/（可选组件）
+`fonts/readme.txt` 说放一个 `Lang-ZH.ttf` 会全局替换游戏字体；发布包默认没有这个文件。
 
-这些脚本**不会**开机全部加载，而是由主脚本按设置动态 `addLuaScript` / `addHScript`：
+### JustSay
 
-| 文件 | 被谁加载 | 作用 |
-| --- | --- | --- |
-| `lerp-IL.lua` / `lerp-VSlice.lua` / `lerp-old.lua` | `v-slice_HUD.lua`（按 `Smooth Mode` / `Auto` 选择） | 三种血条缓动算法 |
-| `RatingsVslice.lua` | `v-slice_HUD.lua` | V-Slice 评级数字与舞台评级 |
-| `v-slice_holdCover.lua` / `-Op` / `-pixel` / `-pixel-Op` | `vslice_holdcover.lua` | 玩家/对手侧、普通/像素舞台的长按覆盖 |
-| `vsliceGhostTapping.lua` | `ghostTapAndFCAP.lua`（`Ghost Tapping = V-Slice Mobile`） | V-Slice 移动端空敲规则 |
-| `vslice-hold.lua` | `v-slice_HUD.lua` | V-Slice 长条样式 |
-| `iconScale.hx` | `v-slice_HUD.lua` | V-Slice 血条图标随血量缩放 |
+- `JustSay/JustSay-Lang-EN.txt`、`JustSay-Lang-ZH.txt`；
+- 按当前语言读对应文件，跳过空行与 `#` 注释，随机取一句且避免连续重复；
+- 删掉这两个文件就恢复原版 justsay。
 
-写模组时可以参考这里的写法，但不要直接改：这些文件会随版本升级被覆盖，且依赖主脚本传入的状态。
+### 暂停音乐
 
-## stageScripts/
+`music/pause/1.ogg`–`17.ogg`。代码里的列表写死 1–17，随机时排除上一首和编号相邻的曲目；换成自己的歌时保持文件名。
 
-| 文件 | 作用 |
+### 音效
+
+| 文件 | 用途 |
 | --- | --- |
-| `globals/startUp.hx` | 读取版本、拉取远程 `pack.json` 检查更新、在主菜单前插入欢迎页 |
-| `globals/modSettingMenu.hx` | `Shift + F6` 全局设置菜单（独立相机 + 加载遮罩 + 错误提示） |
-| `globals/softRestartAndWindow.hx` | 软重启（按住 3 秒）与宽屏模式（相机/画布尺寸自适应） |
-| `globals/pauseMusic.hx` | 随机暂停音乐 + 暂停音乐修复，音量锁定 0.5 |
-| `globals/sustain.hx` | 把长条渲染层插到判定线之上，保证 Hold Cover 遮挡关系正确 |
-| `globals/mouse.hx` | 鼠标坐标显示与指针层级修复 |
-| `globals/JustSay.hx` | 加载界面 Tags 文本替换 |
-| `globals/mainMenu.hx` | 主菜单左下角的版本水印 |
-| `states/UI.hx` | 欢迎页与更新提示界面 |
+| `sounds/missnote1–3.ogg` | Ghost Tap 惩罚/空敲的 Miss 音 |
+| `sounds/hey.ogg`、`yeeh.ogg` | 嘲讽音效 |
+| `sounds/sfx_readygo.ogg` | MuseDash 自定义倒计时 |
+| `sounds/sfx_full_combo.ogg` | MuseDash 无 Miss 结算 |
+| `sounds/hitsounds/*` | **当前没有脚本引用**，只是附带素材 |
 
-## 素材
+## 过时说明与废弃文件
 
-### fonts/
+- `data/readme.txt` 写着“删除 `settings.json`，把 `settings.json.old1-2-1` 改名”。**发布包里没有 `settings.json.old1-2-1`**；仓库里只有被 `.NoBuild_*` 排除的开发文件（`data/.NoBuild_setting.json.1-2-2`、`data/.NoBuild_settings.json.old1-2-EN`）。想重置设置，直接删 `data/settings.json` 或重置模组设置即可。
+- `sounds/.NoBuild_hey.ogg.old`、`images/.NoBuild_unsentBottomHUDBackground.png.bak`、`fonts/.NoBuild_Lang-ZH.ttf` 等都不会进发布包。
+- `images/credits/unsent.png` 与 `images/credits/unsent.png：不要删我＞﹏＜` 是占位/玩笑文件，不影响运行。
+- `有用的小脚本/`、`神秘远古版本😈/` 只存在于仓库，不进发布包。
 
-`vcr.ttf`（界面主字体）、`consolab.ttf`、`origin.ttf`、`unsentScoreText-CN.ttf`（中文分数栏）、`unsentScoreText-pixel.ttf`（像素舞台分数栏）。
+---
 
-`fonts/readme.txt` 提到：如果放入名为 `Lang-ZH.ttf` 的字体，会**全局替换**游戏字体；随包没有附带这个文件，需要自备。不想要就重命名或删除。
-
-### images/
-
-- `icons/`：自定义角色图标，文件名必须以 `icon-` 开头，分辨率至少 300×150，否则读不到
-- `noteSkins/BlindNote.*`：盲打/OneNote 用的无方向音符皮肤
-- `noteSplashes/noteSplashes-vslice.*`：V-Slice 随机水花图集
-- `pixelUI/`：像素舞台专用的水花、长按覆盖、盲打皮肤与 `Rattings/` 评级图
-- `Rattings/`：普通舞台的评级图（marvelous/sick/good/bad/shit 与数字）
-- `holdCoverBlue/Green/Purple/Red.*`：四色长按覆盖
-- `unsentBottomHUDBackground(_down).png`：底部 HUD 底板（两种状态）
-- `characters/`：`BF_2026`、`Gf_Amane`、`unbfPixel` 的图集与 XML
-
-### sounds/
-
-`hey.ogg`（嘲讽）、`yeeh.ogg`、`missnote1-3.ogg`、`sfx_full_combo.ogg`、`sfx_readygo.ogg`，以及 `hitsounds/` 下的额外打击音：`FreshIntro`、`PhigrosClick`、`冰`、`冰0-75x`、`冰0-9x`、`冰1-5x`。
-
-### music/pause/
-
-`1.ogg` 到 `17.ogg` 共 17 首暂停曲，暂停时随机播放且不会连续重复同一首。
-
-### JustSay/
-
-`JustSay-Lang-EN.txt` / `JustSay-Lang-ZH.txt` 是加载界面 "Tags: xxx" 的文本池，按引擎语言自动选择文件，随机抽一行且不会连续重复。格式：
-
-- 一行一句，空行忽略
-- 以 `#` 开头的行是注释
-- 想要原版 JustSay(tags) 文本，删掉这两个文件即可
-
-### characters/
-
-`unsent-bf`、`unsent-bf-op`、`unsent-bf-pixel`、`unsent-bf-pixel-op`、`unsent-gf` 五份角色定义，对应 `Better BF/GF Style` 的替换。开歌前按 `9` 可临时禁用。
-
-### shaders/
-
-`AprilFoolsChaos.frag`：愚人节彩蛋用的全屏着色器（时间驱动的噪点/扭曲）。
-
-## pack.json 字段
-
-| 字段 | 值 | 含义 |
-| --- | --- | --- |
-| `name` | `Unsent's toolbox` | 模组名 |
-| `description` | 版本号 + 简介 + 仓库与更新日志链接 | 模组列表里显示的描述 |
-| `restart` | `true` | 启用/停用后需重启游戏 |
-| `runsGlobally` | `true` | 全局生效，不绑定周目 |
-| `color` | `[243,188,144]` | 模组列表配色 |
-| `UTB_version` | `3.0` | 本地版本号，用于更新检查 |
-| `UTB_discription_Chinese` / `_English` | 版本说明 | 欢迎页更新提示里展示的说明 |
+*本页依据：仓库文件树、`build_releases_zip.py`、`extraScript/v-slice_holdCover*.lua`、`scripts/vsliceHUD/changeNoteSplash*.lua`、`scripts/playstate/HUD.lua`、`data/readme.txt`、`fonts/readme.txt`、`images/icons/readme.txt`、`JustSay/readme.txt`。*

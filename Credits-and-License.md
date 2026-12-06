@@ -4,17 +4,28 @@
 
 **难寄期许 / Unsent**（[@zhou9468jc](https://github.com/zhou9468jc)）
 
-- 模组作者兼程序员
-- 仓库：<https://github.com/zhou9468jc/Unsent-FNF-Toolbox>
-- 发布页：<https://github.com/zhou9468jc/Unsent-FNF-Toolbox/releases>
+`data/credits.txt` 里写的也是同一个人：
 
-模组内 `data/credits.txt` 也写着一句很实在的话：*"Only ME :)"*。
+```text
+zhou9468jc::unsent::难寄期许/Unsent
+Main Author And Programmer of Unsent's ToolBox.
+难寄期许的FNF工具箱 作者兼程序员。
+https://github.com/zhou9468jc
+```
+
+文件开头那句 `Only ME :)` 是作者自己的玩笑。
+
+## 依赖与致谢
+
+- **NovaFlare Engine**：本模组的目标引擎。设置格式按 **1.2.1-Hotfix2** 制作，脚本大量使用 NFE 的 `cpuControlled_opponent`、`readJson`、`ModSettingsSubState` 等接口。
+- **Friday Night Funkin'**：原作与角色、音符、UI 等基础素材来自 Funkin' Crew。
+- **Psych Engine 系生态**：NFE 本身与 Psych 系模组生态提供了脚本 API、HScript 与模组加载机制。
 
 ## 许可证
 
-本项目自 **2026 年 9 月 24 日**起采用 **MIT License** 授权：
+本仓库以 **MIT License** 发布：
 
-```
+```text
 MIT License
 
 Copyright (c) 2026 zhou9468jc
@@ -38,27 +49,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-简单说：可以自由使用、修改、分发、商用，保留版权声明与许可文本即可，作者不承担担保责任。
+完整文本见仓库根目录的 `LICENSE`。
 
-## 第三方素材
+> MIT 覆盖的是本仓库的代码与随附文档。`music/pause/`、`sounds/` 里的音频以及角色/图标等美术素材，如果来自第三方，其权利仍归各自作者；二次分发或商用前请自行确认授权。
 
-模组内的**代码**按 MIT 授权，但下列素材有各自的来源，二次发布前请自行确认授权：
+## 反馈与贡献
 
-| 内容 | 来源说明 |
-| --- | --- |
-| `characters/` 中的 BF/GF 精灵图（`BF_2026`、`Gf_Amane`） | 素材来自模组 **Vs Impostor Legacy**（模组内设置说明亦注明） |
-| `fonts/` 中的 `vcr.ttf`、`consolab.ttf`、`origin.ttf` | 第三方字体，遵循各字体原始许可 |
-| `music/pause/`、`sounds/`、`shaders/` 中的音频与着色器 | 模组附带素材，未在包内单独标注授权；如需再分发请先联系作者确认 |
-| 引擎与游戏本体资源 | 归 Friday Night Funkin' / NovaFlare Engine 及其作者所有 |
+- Bug / 功能建议：[GitHub Issues](https://github.com/zhou9468jc/Unsent-FNF-Toolbox/issues)
+- 发布包：[GitHub Releases](https://github.com/zhou9468jc/Unsent-FNF-Toolbox/releases)
+- 提交问题时建议附上：引擎版本、模组版本（`pack.json` 的 `UTB_version`）、是否开启 Debug ToolBox/Showcase、复现步骤与相关日志。
 
-## 致谢
+---
 
-- **NovaFlare Engine** 团队与中文 FNF 社区：提供了本模组依赖的引擎 API 与运行环境。
-- **Vs Impostor Legacy**：BF/GF 改良精灵图素材。
-- 所有在社区里反馈 Bug、试玩与提供建议的玩家。
-
-## 反馈
-
-- Bug 与功能建议：优先走仓库的 Issues。
-- 使用问题：先看 [常见问题](FAQ)，多数弹窗与快捷键失效都能在那里找到原因。
-- 转载/整合包：请保留 `LICENSE`、`credits.txt` 与作者信息，并遵守上表中的第三方素材说明。
+*本页依据：`LICENSE`、`data/credits.txt`、`pack.json`。*

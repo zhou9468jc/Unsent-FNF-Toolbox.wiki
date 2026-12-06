@@ -1,15 +1,79 @@
 # 快捷命令 Quick Command
 
-Quick Command 让你在 `data/quickCommand.json` 里配置"按某个键 → 执行一段 Lua 或 HScript"，不用改脚本就能做临时调试、加血、切相机、播声音之类的小操作。
+Quick Command 让你在 `data/quickCommand.json` 里配置“按某个键 → 执行一段 Lua 或 HScript”，不用改脚本就能做临时调试、加血、切相机、播声音之类的小操作。
+
+它是**独立脚本** `scripts/toolbox/quickCommand.lua`，不受 `Enable Debug ToolBox` 影响，也不需要打开快捷键开关；但反过来，它也不会增加工具箱的快捷键计数。
 
 ## 文件
 
-| 文件 | 用途 |
+| 文件 | 作用 |
 | --- | --- |
-| `data/quickCommand.json` | 正式配置，工具箱只读这个文件 |
-| `data/quickCommand-example.json` | 官方示例，含 9 条命令，可直接复制参考 |
+| `data/quickCommand.json` | 真正加载的命令表 |
+| `data/quickCommand-example.json` | 示例，不会被执行；可以参考格式 |
 
-发布包自带的 `quickCommand.json` 只有一条测试命令：
+## 格式
+
+顶层可以是一个对象：
+
+```json
+{
+  "enableAll": true,
+  "commands": [
+    {
+      "name": "Health +10%",
+      "enable": true,
+      "key": "F2",
+      "type": "lua",
+      "code": "setProperty('health', getProperty('health') + 0.1)"
+    }
+  ]
+}
+```
+
+也可以直接是一个数组（代码里 `data.commands or data`）：
+
+```json
+[
+  {
+    "name": "Camera Zoom",
+    "key": "F4",
+    "type": "hscript",
+    "code": "game.camGame.zoom = 1.5;"
+  }
+]
+```
+
+字段说明：
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `name` | 否 | 只用于打印日志，缺省为 `Unknown` |
+| `key` | 是 | Flixel 键名，如 `F1`、`ONE`、`SPACE` |
+| `type` | 是 | `lua` 或 `hscript` |
+| `code` | 是 | 要执行的代码 |
+| `enable` | 否 | `false` 时跳过；缺省视为启用 |
+| `enableAll` | 否 | 顶层开关，**只有显式写 `false` 才关闭全部** |
+
+加载条件（代码原文）：`enableAll` 为真、`v.enable ~= false`、且 `key/type/code` 都存在时才加入命令表。
+
+## 执行方式
+
+- 每帧遍历命令表，检测 `keyboardJustPressed(key)`；
+- `lua`：`load(code)` 后 `pcall(func)`；
+- `hscript`：`runHaxeCode(code)`，失败会打印错误；
+- 未知 `type` 会打印 `Unknown type`；
+- 命令表在 `onCreate` 时加载一次，改完 JSON 需要重进歌曲/重启游戏。
+
+Lua 代码运行在脚本环境里，可以直接用 `setProperty`、`getProperty`、`debugPrint` 等接口；HScript 里可以访问 `game`、`FlxG` 等。示例文件里就有加血、重置血量、改相机缩放、播 `confirmMenu`、读取 BF 坐标、切练习模式等写法，可以直接照抄改键。
+
+## 注意
+
+- **JSON 必须是严格 JSON**：不能写 `//` 注释，不能有尾逗号，否则解析失败，整个文件不会加载。
+- 同一个键不要和工具箱快捷键（`1–6`、`R`、`Shift+F6` 等）冲突；两个脚本都会收到按键，可能同时执行。
+- 这是任意代码执行入口。只加载你信任的 `quickCommand.json`，不要直接使用别人发给你的配置文件。
+- 命令不会计入 `press100` 成就，也不会触发工具箱的冷却。
+
+## 最小可用示例
 
 ```json
 {
@@ -17,54 +81,20 @@ Quick Command 让你在 `data/quickCommand.json` 里配置"按某个键 → 执�
   "commands": [
     {
       "name": "Test Message",
-      "enable": true,
       "key": "F1",
       "type": "lua",
-      "code": "debugPrint(\"QuickCommand Test OK\")"
+      "code": "debugPrint('QuickCommand Test OK')"
+    },
+    {
+      "name": "Health Reset",
+      "key": "F3",
+      "type": "lua",
+      "code": "setProperty('health', 1)"
     }
   ]
 }
 ```
 
-## 字段
+---
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `enableAll` | Boolean | 总开关。只有不为 `false` 时才加载命令 |
-| `commands` | Array | 命令列表，可放多条 |
-| `name` | String | 命令名，会在输出里显示，方便认 |
-| `enable` | Boolean | 单条开关，`false` 时该条不加载 |
-| `key` | String | **Flixel 键位名**，如 `F1`、`F2`、`K`、`SPACE` |
-| `type` | String | `lua` 或 `hscript` |
-| `code` | String | 要执行的代码，字符串形式 |
-
-触发逻辑：`enableAll` 未关闭、该条 `enable` 未关闭、`key` / `type` / `code` 都存在时，这条命令才会注册；同一按键只能绑一条（后写的覆盖前面的）。
-
-## 执行方式
-
-- `lua`：把 `code` 当普通 Lua 代码 `load` 后在模组 Lua 环境里执行，所以可以直接用 `debugPrint`、`setProperty`、`getProperty`、`runTimer` 等模组 API。
-- `hscript`：通过引擎的 `runHaxeCode` 执行，适合直接操作 `game.` 之类的 Haxe 对象。
-
-执行失败不会崩游戏，会在左上角输出 `QuickCommand Lua Error` / `QuickCommand HScript Error` 等提示。
-
-## 示例（摘自 `quickCommand-example.json`）
-
-| 按键 | 类型 | 代码 | 效果 |
-| --- | --- | --- | --- |
-| `F1` | lua | `debugPrint("QuickCommand Test OK")` | 输出测试信息 |
-| `F2` | lua | `setProperty('health',getProperty('health')+0.1)` | 血量 +10% |
-| `F3` | lua | `setProperty('health',1)` | 血量重置 |
-| `F4` | hscript | `game.camGame.zoom = 1.5;` | 相机放大 |
-| `F5` | hscript | `FlxG.sound.play(Paths.sound('confirmMenu'));` | 播放确认音 |
-| `F6` | lua | 读取并打印 BF 坐标 | 查角色位置 |
-| `F7` | lua | `setProperty('practiceMode',not getProperty('practiceMode'))` | 切换练习模式 |
-| `F8` | hscript | `trace("HScript QuickCommand Test");` | HScript 测试 |
-| `F9` | lua | `debugPrint("This command is disabled")` | `enable: false`，不会执行 |
-
-## 注意
-
-- `key` 必须写 Flixel 键位名，写 `F1` 可以，写 `F1键` 不行。
-- JSON 用英文双引号；代码字符串内部的双引号要写成 `\"`；最后一条后面不要加逗号。
-- 多条命令之间用英文逗号分隔，整体结构别动。
-- 命令只在模组加载时读取一次，改完 `quickCommand.json` 请重启游戏。
-- 别拿来源不明的代码往里贴——`hscript` 等于直接跑 Haxe，权限和模组脚本一样大。
+*本页依据：`scripts/toolbox/quickCommand.lua`、`data/quickCommand.json`、`data/quickCommand-example.json`。*
